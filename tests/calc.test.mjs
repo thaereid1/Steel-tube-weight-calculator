@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   areaCHS, areaRect, areaRectSharp, massPerMetre, computeSection, validateSection,
   lengthFromWeight, weightOfLength, piecesFromWeight, designation, DEFAULT_DENSITY,
+  inertiaCHS, inertiaRect,
 } from '../js/calc.js';
 import { defaultRadius } from '../js/radius-data.js';
 import { toMm, fromMm, toKg, fromKg, toM, fromM, kgPerMToLbPerFt } from '../js/units.js';
@@ -137,4 +138,34 @@ test('Unit conversions', () => {
   close(toM(1, 'ft'), 0.3048, 1e-12);
   close(fromM(toM(7, 'ft'), 'ft'), 7, 1e-12);
   close(kgPerMToLbPerFt(1.48816394), 1, 1e-6);
+});
+
+test('Moment of inertia: CHS 168.3×6.3 → 1053 cm⁴ (Ix = Iy)', () => {
+  close(inertiaCHS(168.3, 6.3) / 1e4, 1053, 0.5);
+  const r = computeSection({ type: 'CHS', D: 168.3, T: 6.3 });
+  assert.equal(r.Ix, r.Iy);
+});
+
+test('Moment of inertia: sharp corners reduce to BH³/12 − bh³/12', () => {
+  const { Ix, Iy } = inertiaRect(100, 50, 4, 0, 0);
+  close(Ix, (100 * 50 ** 3 - 92 * 42 ** 3) / 12, 1e-6);
+  close(Iy, (50 * 100 ** 3 - 42 * 92 ** 3) / 12, 1e-6);
+});
+
+test('Moment of inertia: SHS 100×100×5 → 271 cm⁴ cold-formed, 279 cm⁴ hot-finished', () => {
+  const cold = computeSection({ type: 'SHS', B: 100, T: 5, Ro: 10, Ri: 5 });
+  close(cold.Ix / 1e4, 271, 0.5);
+  assert.equal(cold.Ix, cold.Iy);
+  const hot = computeSection({ type: 'SHS', B: 100, T: 5, Ro: 7.5, Ri: 5 });
+  close(hot.Ix / 1e4, 279, 0.5);
+});
+
+test('Moment of inertia: RHS 200(H)×100(B)×8 hot-finished → 2234 / 739 cm⁴', () => {
+  const r = computeSection({ type: 'RHS', B: 100, H: 200, T: 8, Ro: 12, Ri: 8 });
+  close(r.Ix / 1e4, 2234, 1);
+  close(r.Iy / 1e4, 739, 1);
+  // swapping B and H swaps the two axes
+  const s = computeSection({ type: 'RHS', B: 200, H: 100, T: 8, Ro: 12, Ri: 8 });
+  close(s.Ix, r.Iy, 1e-6);
+  close(s.Iy, r.Ix, 1e-6);
 });

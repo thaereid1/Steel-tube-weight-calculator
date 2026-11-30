@@ -41,6 +41,43 @@ export function areaRectSharp(B, H, T) {
   return 2 * T * (B + H - 2 * T);
 }
 
+/** Second moment of area of a CHS about any diameter: I = π/64 · (D⁴ − (D − 2T)⁴)  [mm⁴] */
+export function inertiaCHS(D, T) {
+  const d = D - 2 * T;
+  return (Math.PI / 64) * (D ** 4 - d ** 4);
+}
+
+/**
+ * Second moment of area [mm⁴] of a SOLID rectangle b × h with four corners rounded to radius r,
+ * about the centroidal axis parallel to b (i.e. h is the depth in the bending plane).
+ *
+ * Each corner removes a "spandrel" (square r×r minus a quarter circle). With the arc centre at
+ * distance c = h/2 − r from the axis, the spandrel has, about the horizontal line through the arc centre:
+ *   area a = (1 − π/4) r²,  first moment q = r³/6,  second moment i₀ = (1/3 − π/16) r⁴
+ * so about the section axis: I_corner = a·c² + 2·q·c + i₀  (four corners, by symmetry).
+ */
+export function inertiaRoundedRectSolid(b, h, r) {
+  if (!(b > 0) || !(h > 0)) return 0;
+  const c = h / 2 - r;
+  const corner = (1 - Math.PI / 4) * r * r * c * c + (r ** 3 / 3) * c + (1 / 3 - Math.PI / 16) * r ** 4;
+  return (b * h ** 3) / 12 - 4 * corner;
+}
+
+/**
+ * Second moments of area of a SHS/RHS with rounded corners [mm⁴].
+ *   Ix — about the axis parallel to B (major axis when H > B is the depth): uses H as depth
+ *   Iy — about the axis parallel to H: uses B as depth
+ * Hollow = outer rounded rectangle (Ro) − inner rounded rectangle (Ri).
+ */
+export function inertiaRect(B, H, T, Ro, Ri) {
+  const bi = B - 2 * T;
+  const hi = H - 2 * T;
+  return {
+    Ix: inertiaRoundedRectSolid(B, H, Ro) - inertiaRoundedRectSolid(bi, hi, Ri),
+    Iy: inertiaRoundedRectSolid(H, B, Ro) - inertiaRoundedRectSolid(hi, bi, Ri),
+  };
+}
+
 /** Mass per metre [kg/m] from area [mm²] and density [kg/m³]: m = A · ρ · 10⁻⁶ */
 export function massPerMetre(areaMm2, density = DEFAULT_DENSITY) {
   return areaMm2 * density * 1e-6;
@@ -117,7 +154,7 @@ export function validateSection(spec) {
 
 /**
  * Compute area and mass per metre for a section spec.
- * Returns { area, areaSharp (rect only), kgPerM } or throws if invalid.
+ * Returns { area, areaSharp (rect only), kgPerM, Ix, Iy [mm⁴] } or throws if invalid.
  */
 export function computeSection(spec, density = DEFAULT_DENSITY) {
   const errors = validateSection(spec);
@@ -133,12 +170,14 @@ export function computeSection(spec, density = DEFAULT_DENSITY) {
   }
   if (spec.type === 'CHS') {
     const area = areaCHS(spec.D, spec.T);
-    return { area, areaSharp: null, kgPerM: massPerMetre(area, density) };
+    const I = inertiaCHS(spec.D, spec.T);
+    return { area, areaSharp: null, kgPerM: massPerMetre(area, density), Ix: I, Iy: I };
   }
   const H = spec.type === 'SHS' ? spec.B : spec.H;
   const area = areaRect(spec.B, H, spec.T, spec.Ro, spec.Ri);
   const areaSharp = areaRectSharp(spec.B, H, spec.T);
-  return { area, areaSharp, kgPerM: massPerMetre(area, density) };
+  const { Ix, Iy } = inertiaRect(spec.B, H, spec.T, spec.Ro, spec.Ri);
+  return { area, areaSharp, kgPerM: massPerMetre(area, density), Ix, Iy };
 }
 
 /** Human-readable profile designation, e.g. "SHS 100 × 100 × 5 mm" */

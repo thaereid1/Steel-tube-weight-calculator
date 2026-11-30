@@ -178,7 +178,7 @@ function update() {
   renderRadiusInfo(spec, def, density);
   drawSection(res ? spec : null);
 
-  state.lastSection = res ? { spec, kgPerM: res.kgPerM, area: res.area, areaSharp: res.areaSharp, def, density } : null;
+  state.lastSection = res ? { spec, kgPerM: res.kgPerM, area: res.area, areaSharp: res.areaSharp, Ix: res.Ix, Iy: res.Iy, def, density } : null;
   renderWeight();
   renderConvert();
 }
@@ -230,6 +230,21 @@ function radiusLines(sec) {
   ];
 }
 
+/** Second moments of area, shown in cm⁴ (and in⁴ when dimensions are entered in inches). */
+function inertiaLines(sec) {
+  if (!Number.isFinite(sec.Ix) || !Number.isFinite(sec.Iy)) return [];
+  const v = (mm4) => {
+    let s = `${fmt(mm4 / 1e4, 1)} cm⁴`;
+    if (state.dimUnit === 'in') s += ` (${fmt(mm4 / 25.4 ** 4, 3)} in⁴)`;
+    return s;
+  };
+  if (sec.spec.type === 'CHS') return [[t('r.inertiaCHS'), v(sec.Ix)]];
+  return [
+    [t('r.inertiaX'), v(sec.Ix)],
+    [t('r.inertiaY'), v(sec.Iy)],
+  ];
+}
+
 function profileText(sec) {
   let p = designation(sec.spec);
   if (sec.spec.type !== 'CHS') p += ` (${PROCESSES[$('process').value].standard} – ${$('process').value === 'cold' ? 'cold-formed' : 'hot-finished'})`;
@@ -267,6 +282,7 @@ function renderWeight() {
     const diff = ((sec.area - sec.areaSharp) / sec.areaSharp) * 100;
     rows.push([t('r.sharpArea'), `${fmt(sec.areaSharp, 1)} mm² (${diff >= 0 ? '+' : ''}${fmt(diff, 2)} %)`]);
   }
+  rows.push(...inertiaLines(sec));
   rows.push([t('r.densityUsed'), `${fmt(sec.density, 0)} kg/m³`]);
   let kgm = `${fmt(sec.kgPerM, 3)} kg/m`;
   if (state.wUnit === 'lb' || state.lenUnit === 'ft') kgm += ` (${fmt(kgPerMToLbPerFt(sec.kgPerM), 3)} lb/ft)`;
