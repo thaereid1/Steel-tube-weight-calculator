@@ -173,6 +173,8 @@ details.units summary { cursor: pointer; color: var(--primary); font-weight: 600
 
 /* Results */
 .result .headline { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-block-end: 8px; }
+.result .headline.inertia { padding-block-start: 8px; border-block-start: 1px solid var(--border, #d9dee5); }
+.result .headline.inertia .big { font-size: 1.5rem; }
 .big { font-size: 2rem; font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .unit { margin-inline-start: 4px; color: var(--muted); font-weight: 600; }
 .cap { font-size: .8rem; color: var(--muted); }

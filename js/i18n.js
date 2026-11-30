@@ -35,6 +35,8 @@ export const STRINGS = {
     'r.total': 'Total weight',
     'r.inertiaX': 'Moment of inertia Ix (axis x–x, parallel to B)',
     'r.inertiaY': 'Moment of inertia Iy (axis y–y, parallel to H)',
+    'r.inertiaXShort': 'Moment of inertia Ix (x–x)',
+    'r.inertiaYShort': 'Moment of inertia Iy (y–y)',
     'r.inertiaCHS': 'Moment of inertia I (any axis, Ix = Iy)',
     'r.densityUsed': 'Density used',
     'r.disclaimer':
