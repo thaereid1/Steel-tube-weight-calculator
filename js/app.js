@@ -1,13 +1,13 @@
 import {
   computeSection, designation, DEFAULT_DENSITY, weightOfLength, lengthFromWeight,
   piecesFromWeight, areaRect, massPerMetre,
-} from './calc.js';
-import { defaultRadius, SOURCES, PROCESSES } from './radius-data.js';
+} from './calc.js?v=2';
+import { defaultRadius, SOURCES, PROCESSES } from './radius-data.js?v=2';
 import {
   toMm, fromMm, toM, fromM, toKg, fromKg, kgPerMToLbPerFt, fmt,
-} from './units.js';
-import { checkLift, validateChart, parseChartRows, STATUS } from './crane.js';
-import { t, applyI18n } from './i18n.js';
+} from './units.js?v=2';
+import { checkLift, validateChart, parseChartRows, STATUS } from './crane.js?v=2';
+import { t, applyI18n } from './i18n.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const num = (id) => {
@@ -230,6 +230,13 @@ function radiusLines(sec) {
   ];
 }
 
+/** Prominent Ix / Iy values in the result card (cm⁴). */
+function renderInertiaHeadline(sec) {
+  const ok = sec && Number.isFinite(sec.Ix) && Number.isFinite(sec.Iy);
+  $('wIx').textContent = ok ? fmt(sec.Ix / 1e4, 1) : '—';
+  $('wIy').textContent = ok ? fmt(sec.Iy / 1e4, 1) : '—';
+}
+
 /** Second moments of area, shown in cm⁴ (and in⁴ when dimensions are entered in inches). */
 function inertiaLines(sec) {
   if (!Number.isFinite(sec.Ix) || !Number.isFinite(sec.Iy)) return [];
@@ -262,6 +269,7 @@ function renderWeight() {
   showErrors($('wErrors'), errs);
   $('len').setAttribute('aria-invalid', String(!(L > 0)));
 
+  renderInertiaHeadline(sec);
   if (!sec) {
     $('wKgM').textContent = '—';
     $('wTotal').textContent = '—';

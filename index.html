@@ -7,7 +7,7 @@
   <meta name="description" content="Weight calculator for steel hollow sections (CHS, SHS, RHS) with corner-radius-aware formulas, length ⇄ weight conversion and crane load-chart check.">
   <meta name="theme-color" content="#1f3a5f">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%231f3a5f'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=2">
 </head>
 <body>
   <header class="app-header">
@@ -137,6 +137,10 @@
           <div class="headline">
             <div><span class="big" id="wKgM">—</span><span class="unit">kg/m</span><div class="cap" data-i18n="r.kgPerM"></div></div>
             <div><span class="big" id="wTotal">—</span><span class="unit">kg</span><div class="cap" data-i18n="r.total"></div></div>
+          </div>
+          <div class="headline inertia" aria-label="Moments of inertia">
+            <div><span class="big" id="wIx">—</span><span class="unit">cm⁴</span><div class="cap" data-i18n="r.inertiaXShort"></div></div>
+            <div><span class="big" id="wIy">—</span><span class="unit">cm⁴</span><div class="cap" data-i18n="r.inertiaYShort"></div></div>
           </div>
           <dl class="kv" id="wDetails"></dl>
           <div class="actions"><button type="button" class="btn" id="copyW">Copy result</button></div>
@@ -301,6 +305,6 @@
   </footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=2"></script>
 </body>
 </html>
