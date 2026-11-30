@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Steel Tubes Weight Calculator</title>
+  <meta name="description" content="Weight calculator for steel hollow sections (CHS, SHS, RHS) with corner-radius-aware formulas, length ⇄ weight conversion and crane load-chart check.">
+  <meta name="theme-color" content="#1f3a5f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%231f3a5f'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="6"/><rect x="9" y="9" width="14" height="14" rx="3" class="logo-in"/></svg>
+        <div>
+          <h1 data-i18n="app.title">Steel Tubes Weight Calculator</h1>
+          <p class="sub" data-i18n="app.subtitle"></p>
+        </div>
+      </div>
+    </div>
+    <nav class="tabs wrap" role="tablist" aria-label="Calculators">
+      <button role="tab" class="tab" data-tab="weight" aria-selected="true"><span data-i18n="nav.weight"></span></button>
+      <button role="tab" class="tab" data-tab="convert" aria-selected="false"><span data-i18n="nav.convert"></span></button>
+      <button role="tab" class="tab" data-tab="crane" aria-selected="false"><span data-i18n="nav.crane"></span></button>
+      <button role="tab" class="tab" data-tab="method" aria-selected="false"><span data-i18n="nav.method"></span></button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <!-- ============ SHARED SECTION DEFINITION (Weight + Convert tabs) ============ -->
+    <div id="sectionArea" class="grid-2">
+      <section class="card" aria-labelledby="secHead">
+        <h2 id="secHead" class="card-title">Section</h2>
+
+        <div class="field">
+          <span class="label" data-i18n="f.sectionType"></span>
+          <div class="seg" id="typeSeg" role="radiogroup">
+            <button type="button" role="radio" data-type="CHS" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>CHS</button>
+            <button type="button" role="radio" data-type="SHS" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>SHS</button>
+            <button type="button" role="radio" data-type="RHS" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="3"/></svg>RHS</button>
+          </div>
+        </div>
+
+        <div class="field rect-only">
+          <label for="process" data-i18n="f.process"></label>
+          <select id="process">
+            <option value="cold" data-i18n="f.process.cold"></option>
+            <option value="hot" data-i18n="f.process.hot"></option>
+          </select>
+        </div>
+
+        <div class="row-fields">
+          <div class="field chs-only">
+            <label for="D"><span data-i18n="f.D"></span> <span class="u-dim"></span></label>
+            <input id="D" type="number" inputmode="decimal" min="0" step="any" value="168.3">
+          </div>
+          <div class="field rect-only">
+            <label for="B"><span data-i18n="f.B"></span> <span class="u-dim"></span></label>
+            <input id="B" type="number" inputmode="decimal" min="0" step="any" value="100">
+          </div>
+          <div class="field rhs-only">
+            <label for="H"><span data-i18n="f.H"></span> <span class="u-dim"></span></label>
+            <input id="H" type="number" inputmode="decimal" min="0" step="any" value="50">
+          </div>
+          <div class="field">
+            <label for="T"><span data-i18n="f.T"></span> <span class="u-dim"></span></label>
+            <input id="T" type="number" inputmode="decimal" min="0" step="any" value="5">
+          </div>
+        </div>
+
+        <details class="units">
+          <summary>Units &amp; density</summary>
+          <div class="row-fields">
+            <div class="field">
+              <label for="dimUnit" data-i18n="f.dimUnit"></label>
+              <select id="dimUnit"><option value="mm">mm</option><option value="in">in</option></select>
+            </div>
+            <div class="field">
+              <label for="lenUnit" data-i18n="f.lenUnit"></label>
+              <select id="lenUnit"><option value="m">m</option><option value="ft">ft</option><option value="mm">mm</option></select>
+            </div>
+            <div class="field">
+              <label for="wUnit" data-i18n="f.wUnit"></label>
+              <select id="wUnit"><option value="kg">kg</option><option value="t">t</option><option value="lb">lb</option></select>
+            </div>
+            <div class="field">
+              <label for="density" data-i18n="f.density"></label>
+              <input id="density" type="number" inputmode="decimal" min="0" step="any" value="7850">
+            </div>
+          </div>
+        </details>
+        <p class="errors" id="secErrors" role="alert" aria-live="polite"></p>
+      </section>
+
+      <section class="card rect-only" id="radiusCard" aria-labelledby="crHead">
+        <h2 id="crHead" class="card-title" data-i18n="cr.title"></h2>
+        <div class="radius-wrap">
+          <svg id="xsec" class="xsec" viewBox="0 0 200 200" role="img" aria-label="Cross-section drawing"></svg>
+          <div class="radius-inputs">
+            <div class="field">
+              <label for="Ro"><span data-i18n="cr.ro"></span> <span class="u-dim"></span></label>
+              <input id="Ro" type="number" inputmode="decimal" min="0" step="any">
+            </div>
+            <div class="field">
+              <label for="Ri"><span data-i18n="cr.ri"></span> <span class="u-dim"></span></label>
+              <input id="Ri" type="number" inputmode="decimal" min="0" step="any">
+            </div>
+            <label class="check"><input type="checkbox" id="lockRi"> <span data-i18n="cr.lock"></span></label>
+            <button type="button" class="btn ghost" id="resetR" data-i18n="cr.reset"></button>
+          </div>
+        </div>
+        <dl class="kv" id="radiusInfo"></dl>
+      </section>
+    </div>
+
+    <!-- ============ WEIGHT TAB ============ -->
+    <section id="tab-weight" class="tabpanel" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title">Length &amp; quantity</h2>
+          <div class="row-fields">
+            <div class="field">
+              <label for="len"><span data-i18n="f.length"></span> <span class="u-len"></span></label>
+              <input id="len" type="number" inputmode="decimal" min="0" step="any" value="6">
+            </div>
+            <div class="field">
+              <label for="qty" data-i18n="f.qty"></label>
+              <input id="qty" type="number" inputmode="numeric" min="1" step="1" value="1">
+            </div>
+          </div>
+          <p class="errors" id="wErrors" role="alert" aria-live="polite"></p>
+        </div>
+        <div class="card result" aria-live="polite">
+          <h2 class="card-title" data-i18n="r.title"></h2>
+          <div class="headline">
+            <div><span class="big" id="wKgM">—</span><span class="unit">kg/m</span><div class="cap" data-i18n="r.kgPerM"></div></div>
+            <div><span class="big" id="wTotal">—</span><span class="unit">kg</span><div class="cap" data-i18n="r.total"></div></div>
+          </div>
+          <dl class="kv" id="wDetails"></dl>
+          <div class="actions"><button type="button" class="btn" id="copyW">Copy result</button></div>
+          <p class="note" data-i18n="r.disclaimer"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONVERT TAB ============ -->
+    <section id="tab-convert" class="tabpanel" role="tabpanel" hidden>
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title" data-i18n="cv.mode"></h2>
+          <div class="seg" id="cvSeg" role="radiogroup">
+            <button type="button" role="radio" data-mode="l2w" aria-checked="true" data-i18n="cv.l2w"></button>
+            <button type="button" role="radio" data-mode="w2l" aria-checked="false" data-i18n="cv.w2l"></button>
+          </div>
+          <div class="field l2w-only">
+            <label for="cvLen"><span data-i18n="cv.totalLength"></span> <span class="u-len"></span></label>
+            <input id="cvLen" type="number" inputmode="decimal" min="0" step="any" value="120">
+          </div>
+          <div class="field w2l-only" hidden>
+            <label for="cvW"><span data-i18n="cv.totalWeight"></span> <span class="u-w"></span></label>
+            <input id="cvW" type="number" inputmode="decimal" min="0" step="any" value="1000">
+          </div>
+          <div class="field">
+            <label for="cvPiece"><span data-i18n="cv.pieceLen"></span> <span class="u-len"></span></label>
+            <input id="cvPiece" type="number" inputmode="decimal" min="0" step="any" value="6">
+          </div>
+          <p class="errors" id="cvErrors" role="alert" aria-live="polite"></p>
+        </div>
+        <div class="card result" aria-live="polite">
+          <h2 class="card-title" data-i18n="r.title"></h2>
+          <div class="headline"><div><span class="big" id="cvMain">—</span><span class="unit" id="cvMainUnit"></span><div class="cap" id="cvMainCap"></div></div></div>
+          <dl class="kv" id="cvDetails"></dl>
+          <p class="note" data-i18n="r.disclaimer"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CRANE TAB ============ -->
+    <section id="tab-crane" class="tabpanel" role="tabpanel" hidden>
+      <div class="banner warn" role="note">
+        <strong data-i18n="crane.warnTitle"></strong>
+        <p data-i18n="crane.warn"></p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title" data-i18n="nav.crane"></h2>
+          <div class="field">
+            <label for="crChart" data-i18n="crane.selectChart"></label>
+            <select id="crChart"></select>
+          </div>
+          <div class="row-fields">
+            <div class="field">
+              <label for="crLoad"><span data-i18n="crane.load"></span> (kg)</label>
+              <input id="crLoad" type="number" inputmode="decimal" min="0" step="any">
+            </div>
+            <div class="field">
+              <label for="crRig"><span data-i18n="crane.rigging"></span> (kg)</label>
+              <input id="crRig" type="number" inputmode="decimal" min="0" step="any" value="0">
+            </div>
+            <div class="field">
+              <label for="crRadius" data-i18n="crane.radius"></label>
+              <input id="crRadius" type="number" inputmode="decimal" min="0" step="any">
+            </div>
+          </div>
+          <button type="button" class="btn ghost" id="crUseW" data-i18n="crane.useWeight"></button>
+        </div>
+        <div class="card result" id="crResult" aria-live="polite"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title" data-i18n="crane.lib"></h2>
+          <div class="actions">
+            <button type="button" class="btn" id="crAdd" data-i18n="crane.add"></button>
+            <button type="button" class="btn ghost" id="crExport" data-i18n="crane.export"></button>
+            <label class="btn ghost file-btn"><span data-i18n="crane.import"></span><input type="file" id="crImport" accept="application/json,.json" hidden></label>
+          </div>
+        </div>
+        <form id="crForm" class="cr-form" hidden novalidate>
+          <div class="row-fields">
+            <div class="field"><label for="cfMan" data-i18n="crane.manufacturer"></label><input id="cfMan" type="text"></div>
+            <div class="field"><label for="cfModel" data-i18n="crane.model"></label><input id="cfModel" type="text"></div>
+          </div>
+          <div class="field"><label for="cfConfig" data-i18n="crane.configuration"></label><input id="cfConfig" type="text"></div>
+          <div class="field"><label for="cfSource" data-i18n="crane.source"></label><input id="cfSource" type="text"></div>
+          <div class="field"><label for="cfRows" data-i18n="crane.rows"></label><textarea id="cfRows" rows="6" placeholder="radius_m, capacity_t"></textarea></div>
+          <label class="check"><input type="checkbox" id="cfConfirm"> <span data-i18n="crane.confirm"></span></label>
+          <p class="errors" id="cfErrors" role="alert" aria-live="polite"></p>
+          <div class="actions">
+            <button type="submit" class="btn" data-i18n="crane.save"></button>
+            <button type="button" class="btn ghost" id="cfCancel" data-i18n="crane.cancel"></button>
+          </div>
+        </form>
+        <div id="crList"></div>
+      </div>
+    </section>
+
+    <!-- ============ METHOD TAB ============ -->
+    <section id="tab-method" class="tabpanel prose" role="tabpanel" hidden>
+      <div class="card">
+        <h2 class="card-title">Formulas</h2>
+        <p>Notation: D outside diameter, B width, H height, T wall thickness, Ro outer corner radius, Ri inner corner radius, ρ density. Dimensions in mm.</p>
+        <div class="formula"><b>CHS</b> A = π · T · (D − T)</div>
+        <div class="formula"><b>SHS / RHS</b> A = 2T(B + H − 2T) − (4 − π)(Ro² − Ri²) &nbsp;&nbsp;(SHS: B = H)</div>
+        <div class="formula"><b>Mass</b> m [kg/m] = A [mm²] × ρ [kg/m³] × 10⁻⁶</div>
+        <div class="formula"><b>Weights</b> piece = m × L; total = piece × quantity; length from weight L = W / m</div>
+        <p>The rectangular formula removes the four square corners of the outer profile, replaced by quarter circles of radius Ro, and adds back the corresponding area of the inner profile (radius Ri). With Ro = Ri = 0 it reduces to the sharp-corner area 2T(B+H−2T). Commercial tubes are never sharp-cornered, so the sharp-corner value is shown only for comparison.</p>
+        <p><b>Density:</b> 7850 kg/m³ (carbon steel) by default. It can be changed under “Units &amp; density” and is always shown in the result.</p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Corner radius rules (v1)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Process / standard</th><th>Wall thickness</th><th>Ro</th><th>Ri</th><th>Permitted Ro range</th><th>Reliability</th></tr></thead>
+            <tbody>
+              <tr><td>Cold-formed, EN 10219-2</td><td>T ≤ 6 mm</td><td>2.0T</td><td>1.0T</td><td>1.6T – 2.4T</td><td>Standard</td></tr>
+              <tr><td>Cold-formed, EN 10219-2</td><td>6 &lt; T ≤ 10 mm</td><td>2.5T</td><td>1.5T</td><td>2.0T – 3.0T</td><td>Standard</td></tr>
+              <tr><td>Cold-formed, EN 10219-2</td><td>T &gt; 10 mm</td><td>3.0T</td><td>2.0T</td><td>2.4T – 3.6T</td><td>Standard</td></tr>
+              <tr><td>Hot-finished, EN 10210-2</td><td>all</td><td>1.5T</td><td>1.0T</td><td>not included in v1</td><td>Standard</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Ro / Ri are the values the standards use for <em>calculating</em> tabulated section properties and masses. The actual radius of a delivered tube may lie anywhere in the permitted tolerance range, so the app also shows the resulting weight range (cold-formed).</p>
+        <h3>Reliability levels</h3>
+        <ul>
+          <li><span class="badge manufacturer">Manufacturer data</span> value stated in a named manufacturer catalogue for that exact size (none in v1 — planned).</li>
+          <li><span class="badge standard">Standard – calculation value</span> rule from EN 10219-2 / EN 10210-2.</li>
+          <li><span class="badge estimated">Estimated</span> derived or not verified against a primary document.</li>
+          <li><span class="badge user">User-defined</span> entered manually by you.</li>
+        </ul>
+        <h3>Sources &amp; verification status</h3>
+        <ul>
+          <li>EN 10219-2 — Cold formed welded structural hollow sections, Part 2 (tolerances, dimensions, sectional properties). The standard text is paywalled and was not read directly for v1; the calculation values are the widely reproduced EN 10219-2 values and were cross-checked by reproducing a published mass (SHS 100×100×5 → 14.41 kg/m).</li>
+          <li>EN 10210-2 — Hot finished structural hollow sections, Part 2. Ro = 1.5T / Ri = 1.0T as reproduced in Tata Steel / SCI “Blue Book”, Table 3.1 (SHS 100×100×5 → 14.70 kg/m).</li>
+          <li>Manufacturer-specific radii and a larger validation set against published catalogue masses are planned for phase 2.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Crane check policy</h2>
+        <ul>
+          <li>No crane load charts are included. Charts are entered by the user from the manufacturer’s official document, with a mandatory source reference and confirmation.</li>
+          <li>No chart, incomplete chart, or a working radius outside the chart → <b>result not available</b>; no approval is shown.</li>
+          <li>Between two chart radii, the next <b>larger</b> radius (lower capacity) is used. No interpolation.</li>
+          <li>Total load = load + hook block + rigging. Utilisation ≥ 90 % → caution; &gt; 100 % → <b>OVERLOAD – DO NOT LIFT</b>.</li>
+          <li>The result never says “safe”. The official load chart, the crane’s on-board system and a qualified lifting specialist govern.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>Theoretical values for estimating and procurement. Not a substitute for manufacturer data or engineering judgement.</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
