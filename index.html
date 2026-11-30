@@ -245,8 +245,12 @@
         <div class="formula"><b>CHS</b> A = π · T · (D − T)</div>
         <div class="formula"><b>SHS / RHS</b> A = 2T(B + H − 2T) − (4 − π)(Ro² − Ri²) &nbsp;&nbsp;(SHS: B = H)</div>
         <div class="formula"><b>Mass</b> m [kg/m] = A [mm²] × ρ [kg/m³] × 10⁻⁶</div>
+        <div class="formula"><b>Inertia CHS</b> I = π/64 · (D⁴ − (D − 2T)⁴)</div>
+        <div class="formula"><b>Inertia SHS / RHS</b> Ix = I<sub>solid</sub>(B, H, Ro) − I<sub>solid</sub>(B − 2T, H − 2T, Ri); &nbsp;Iy: same with B and H swapped</div>
+        <div class="formula"><b>Rounded solid</b> I<sub>solid</sub>(b, h, r) = b·h³/12 − 4·[(1 − π/4)·r²·c² + r³·c/3 + (1/3 − π/16)·r⁴], &nbsp;c = h/2 − r</div>
         <div class="formula"><b>Weights</b> piece = m × L; total = piece × quantity; length from weight L = W / m</div>
         <p>The rectangular formula removes the four square corners of the outer profile, replaced by quarter circles of radius Ro, and adds back the corresponding area of the inner profile (radius Ri). With Ro = Ri = 0 it reduces to the sharp-corner area 2T(B+H−2T). Commercial tubes are never sharp-cornered, so the sharp-corner value is shown only for comparison.</p>
+        <p><b>Moments of inertia:</b> second moments of area about the two centroidal axes, calculated exactly for the rounded corners (Ro, Ri) shown in the corner radius card, and reported in cm⁴. Axis x–x is parallel to the width B (H is the depth for bending about it); axis y–y is parallel to the height H. For SHS and CHS, Ix = Iy. Cross-checked against published values: SHS 100×100×5 cold-formed 271 cm⁴, hot-finished 279 cm⁴; RHS 200×100×8 hot-finished 2234 / 739 cm⁴; CHS 168.3×6.3 1053 cm⁴.</p>
         <p><b>Density:</b> 7850 kg/m³ (carbon steel) by default. It can be changed under “Units &amp; density” and is always shown in the result.</p>
       </div>
 

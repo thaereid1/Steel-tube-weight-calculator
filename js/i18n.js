@@ -33,6 +33,9 @@ export const STRINGS = {
     'r.kgPerM': 'Weight per metre',
     'r.piece': 'Weight per piece',
     'r.total': 'Total weight',
+    'r.inertiaX': 'Moment of inertia Ix (axis x–x, parallel to B)',
+    'r.inertiaY': 'Moment of inertia Iy (axis y–y, parallel to H)',
+    'r.inertiaCHS': 'Moment of inertia I (any axis, Ix = Iy)',
     'r.densityUsed': 'Density used',
     'r.disclaimer':
       'Theoretical weight. The calculated weight depends on the corner radius used; actual weight may vary by manufacturer and manufacturing tolerances.',
